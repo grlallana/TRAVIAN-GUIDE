@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travian Alliance Guide — Beginner's Handbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --roman: #378ADD;
+    --roman-light: #E6F1FB;
+    --roman-dark: #0C447C;
+    --gaul: #639922;
+    --gaul-light: #EAF3DE;
+    --gaul-dark: #27500A;
+    --teuton: #D85A30;
+    --teuton-light: #FAECE7;
+    --teuton-dark: #712B13;
+    --bg: #0d0b08;
+    --bg2: #141209;
+    --bg3: #1c1810;
+    --surface: #211d14;
+    --surface2: #2a2419;
+    --border: rgba(200,170,100,0.15);
+    --border2: rgba(200,170,100,0.3);
+    --gold: #c8a855;
+    --gold-light: #e8cc88;
+    --text: #e8ddc8;
+    --text2: #a89878;
+    --text3: #6a5c44;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Parchment texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(200,168,85,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(200,100,48,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 60px 24px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto;
+    margin-top: 40px;
+  }
+
+  .header-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1.15;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 20px rgba(200,168,85,0.2);
+  }
+
+  .header-sub {
+    font-size: 16px;
+    color: var(--text2);
+    font-style: italic;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Tribe selector */
+  .tribe-selector {
+    display: flex;
+    gap: 12px;
+    margin: 40px 0 32px;
+    flex-wrap: wrap;
+  }
+
+  .tribe-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--text2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tribe-tab::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    transition: opacity 0.25s;
+    opacity: 0;
+  }
+
+  .tribe-tab[data-tribe="roman"]::before { background: var(--roman); }
+  .tribe-tab[data-tribe="gaul"]::before { background: var(--gaul); }
+  .tribe-tab[data-tribe="teuton"]::before { background: var(--teuton); }
+
+  .tribe-tab:hover { border-color: var(--border2); color: var(--text); }
+
+  .tribe-tab.active {
+    background: var(--surface2);
+    color: var(--gold-light);
+    border-color: var(--border2);
+  }
+  .tribe-tab.active::before { opacity: 1; }
+
+  .tribe-tab .tab-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .tribe-tab .tab-label { display: block; }
+  .tribe-tab .tab-role { font-family: 'Crimson Pro', serif; font-size: 11px; font-style: italic; color: var(--text3); letter-spacing: 0; display: block; margin-top: 2px; }
+  .tribe-tab.active .tab-role { color: var(--text2); }
+
+  /* Tribe panels */
+  .tribe-panel { display: none; }
+  .tribe-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Tribe intro */
+  .tribe-intro {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 28px;
+  }
+
+  .tribe-color-bar {
+    width: 3px;
+    align-self: stretch;
+    border-radius: 2px;
+    flex-shrink: 0;
+    min-height: 40px;
+  }
+
+  .tribe-intro-text h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+
+  .tribe-intro-text p {
+    font-size: 15px;
+    color: var(--text2);
+    font-style: italic;
+  }
+
+  .tribe-strengths {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .strength-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+
+  /* Phase cards */
+  .phase {
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+
+  .phase:hover { border-color: var(--border2); }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .phase-header:hover { background: var(--surface2); }
+
+  .phase-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 1px solid;
+  }
+
+  .phase-titles { flex: 1; }
+
+  .phase-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 0.03em;
+  }
+
+  .phase-subtitle {
+    font-size: 13px;
+    color: var(--text3);
+    font-style: italic;
+    margin-top: 1px;
+  }
+
+  .phase-chevron {
+    color: var(--text3);
+    transition: transform 0.25s;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .phase.open .phase-chevron { transform: rotate(180deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  /* Section labels */
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin: 18px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Steps */
+  .step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(200,170,100,0.06);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .step:last-of-type { border-bottom: none; }
+
+  .step-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .step strong {
+    color: var(--gold-light);
+    font-weight: 600;
+  }
+
+  /* Tip boxes */
+  .tip {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(200,168,85,0.05);
+    border: 1px solid rgba(200,168,85,0.2);
+    border-radius: 3px;
+    font-size: 14px;
+    color: var(--text2);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .tip::before {
+    content: '⚑ ';
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* Warning box */
+  .warn {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(216,90,48,0.07);
+    border: 1px solid rgba(216,90,48,0.25);
+    border-radius: 3px;
+    font-size: 14px;
+    color: #d4a090;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .warn::before { content: '⚔ '; font-style: normal; color: var(--teuton); }
+
+  /* Troop cards */
+  .troop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .troop-card {
+    padding: 12px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+
+  .troop-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .troop-desc {
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .troop-tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+
+  .troop-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+
+  .tag-atk { color: #D85A30; border-color: rgba(216,90,48,0.4); background: rgba(216,90,48,0.08); }
+  .tag-def { color: #378ADD; border-color: rgba(55,138,221,0.4); background: rgba(55,138,221,0.08); }
+  .tag-scout { color: #639922; border-color: rgba(99,153,34,0.4); background: rgba(99,153,34,0.08); }
+  .tag-cav { color: var(--gold); border-color: rgba(200,168,85,0.4); background: rgba(200,168,85,0.08); }
+
+  /* Building priority list */
+  .build-list {
+    counter-reset: build;
+    list-style: none;
+    margin-top: 10px;
+  }
+
+  .build-list li {
+    counter-increment: build;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(200,170,100,0.06);
+    font-size: 15px;
+  }
+
+  .build-list li::before {
+    content: counter(build);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Quick ref table */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+
+  .ref-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text3);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  .ref-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(200,170,100,0.06);
+    color: var(--text2);
+    vertical-align: top;
+  }
+
+  .ref-table td:first-child { color: var(--text); font-weight: 600; }
+  .ref-table tr:last-child td { border-bottom: none; }
+
+  /* Global tips section */
+  .global-tips {
+    margin: 40px 0;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .global-tips h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px 24px 48px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text3);
+    font-style: italic;
+  }
+
+  footer::before {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 24px;
+  }
+
+  /* Divider */
+  .ornament {
+    text-align: center;
+    color: var(--text3);
+    font-size: 18px;
+    letter-spacing: 8px;
+    margin: 24px 0;
+    opacity: 0.5;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .tribe-tab .tab-role { display: none; }
+    h1 { font-size: 28px; }
+    .tribe-intro { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <p class="header-eyebrow">Alliance Field Manual</p>
+    <h1>Travian Beginner's Handbook</h1>
+    <p class="header-sub">A complete guide for new players — from your first fields to the World Wonder</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TRIBE SELECTOR -->
+  <div class="tribe-selector">
+    <button class="tribe-tab active" data-tribe="roman" onclick="switchTribe('roman', this)">
+      <span class="tab-icon">🏛</span>
+      <span class="tab-label">Romans</span>
+      <span class="tab-role">Balanced · Dual builders</span>
+    </button>
+    <button class="tribe-tab" data-tribe="gaul" onclick="switchTribe('gaul', this)">
+      <span class="tab-icon">🛡</span>
+      <span class="tab-label">Gauls</span>
+      <span class="tab-role">Defenders · Scouts</span>
+    </button>
+    <button class="tribe-tab" data-tribe="teuton" onclick="switchTribe('teuton', this)">
+      <span class="tab-icon">⚔️</span>
+      <span class="tab-label">Teutons</span>
+      <span class="tab-role">Raiders · Attackers</span>
+    </button>
+  </div>
+
+  <!-- ===================== ROMANS ===================== -->
+  <div class="tribe-panel active" id="panel-roman">
+    <div class="tribe-intro">
+      <div class="tribe-color-bar" style="background:var(--roman)"></div>
+      <div class="tribe-intro-text">
+        <h2>Romans — The Balanced Empire</h2>
+        <p>Romans can upgrade a resource field and a village building simultaneously — making them the fastest growers. They are excellent for beginners who want flexibility.</p>
+        <div class="tribe-strengths">
+          <span class="strength-tag" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.06)">Dual Building</span>
+          <span class="strength-tag" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.06)">Strong Infantry</span>
+          <span class="strength-tag" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.06)">Powerful Wall</span>
+          <span class="strength-tag" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.06)">WW Support</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase open">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.08)">I</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 1–3 — Establish Your Economy</div>
+          <div class="phase-subtitle">Your first 72 hours set the pace for everything that follows</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="section-label">Resource fields — do these first, every time</div>
+        <div class="step"><span class="step-icon">🌾</span><span>Upgrade all <strong>4 Cropland</strong> fields to level 1, then immediately to level 2. Crop is always the most critical resource — your troops eat it constantly.</span></div>
+        <div class="step"><span class="step-icon">🪵</span><span>Upgrade <strong>Woodcutter, Clay Pit, and Iron Mine</strong> each to level 1. Then push them all toward level 2.</span></div>
+        <div class="step"><span class="step-icon">🔁</span><span>Keep all field types at roughly the same level — falling behind on any one resource slows everything else down.</span></div>
+
+        <div class="section-label">Village buildings — your Roman dual-build advantage</div>
+        <div class="step"><span class="step-icon">🏗</span><span>Upgrade the <strong>Main Building</strong> to level 3. This reduces construction time for every future build — do it immediately.</span></div>
+        <div class="step"><span class="step-icon">🏪</span><span>Build a <strong>Warehouse</strong> and a <strong>Granary</strong> to store resources. As a Roman you'll fill them faster than other tribes.</span></div>
+
+        <div class="tip">Romans are the ONLY tribe that can build a resource field and a village building at the same time. Always use both construction slots — never let one sit empty.</div>
+
+        <div class="section-label">Building priority order — Days 1–3</div>
+        <ol class="build-list">
+          <li>Cropland ×4 → level 2 (field slot)</li>
+          <li>Main Building → level 3 (village slot)</li>
+          <li>Woodcutter, Clay Pit, Iron Mine → level 2 (field slot)</li>
+          <li>Warehouse → level 1 (village slot)</li>
+          <li>Granary → level 1 (village slot)</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.08)">II</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 4–7 — Train Your First Troops</div>
+          <div class="phase-subtitle">Start your military while keeping the economy growing</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">⚔️</span><span>Build a <strong>Barracks</strong> — this unlocks infantry training. Do this on day 4.</span></div>
+        <div class="step"><span class="step-icon">🏠</span><span>Build a <strong>Rally Point</strong> — essential for sending troops, viewing incoming attacks, and coordinating with allies.</span></div>
+        <div class="step"><span class="step-icon">🗡</span><span>Start training <strong>Legionnaires</strong> immediately. Keep the training queue full at all times — even training 2–3 at a time is fine early on.</span></div>
+        <div class="step"><span class="step-icon">🌾</span><span>Continue upgrading fields alongside military builds. Don't stop the economy — use your dual build slot for fields while the village slot handles military.</span></div>
+        <div class="step"><span class="step-icon">🗺</span><span>Use your Rally Point to send Legionnaires to raid <strong>abandoned Natar villages</strong> nearby (shown in grey on the map). Don't attack other real players yet!</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--roman)">Legionnaire</div>
+            <div class="troop-desc">Your first troop. Solid all-rounder — decent attack and defence. Train constantly.</div>
+            <div class="troop-tags">
+              <span class="troop-tag tag-atk">Attack</span>
+              <span class="troop-tag tag-def">Defence</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Buildings to build — Days 4–7</div>
+        <ol class="build-list">
+          <li>Rally Point → level 1</li>
+          <li>Barracks → level 3 (higher level = faster troop training)</li>
+          <li>All resource fields → level 3 (keep going)</li>
+          <li>Warehouse → level 2</li>
+          <li>Granary → level 2</li>
+        </ol>
+
+        <div class="warn">Do NOT attack other real players at this stage. Raiding can trigger retaliation from stronger players. Stick to abandoned Natar villages only.</div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.08)">III</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 8–20 — Grow & Join Your Alliance</div>
+          <div class="phase-subtitle">Coordinate with your team and specialise your village</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🤝</span><span>Join your class alliance if you haven't already. Tell your leader you are playing Romans — they will assign you a role (attacker or defender).</span></div>
+        <div class="step"><span class="step-icon">📈</span><span>Continue upgrading all resource fields. Aim for <strong>level 5 on all fields</strong> by the end of week 3. This is your economy backbone.</span></div>
+        <div class="step"><span class="step-icon">🏰</span><span>Build a <strong>City Wall</strong> and upgrade to at least level 10. Romans have the strongest wall in the game — it multiplies all defensive troop power.</span></div>
+        <div class="step"><span class="step-icon">🏛</span><span>Build an <strong>Academy</strong> — required to unlock advanced troops later. Build it now so you're not scrambling at endgame.</span></div>
+        <div class="step"><span class="step-icon">🔨</span><span>Build a <strong>Smithy</strong> and research attack/defence upgrades for Legionnaires. Even level 1 upgrades make a noticeable difference.</span></div>
+        <div class="step"><span class="step-icon">🏺</span><span>If your leader assigns you as a defender, start building a <strong>Stable</strong> and training <strong>Equites Caesaris</strong> (the best Roman defensive cavalry).</span></div>
+
+        <div class="section-label">Buildings to prioritise — Days 8–20</div>
+        <ol class="build-list">
+          <li>All resource fields → level 5</li>
+          <li>City Wall → level 10</li>
+          <li>Academy → level 5</li>
+          <li>Smithy → level 1 (research troop upgrades)</li>
+          <li>Barracks → level 10 (faster training)</li>
+          <li>Stable → level 5 (if building cavalry)</li>
+        </ol>
+
+        <div class="tip">Ask your alliance leader early: "Am I an attacker or a defender?" This determines which troops you focus on and saves you wasting resources on the wrong units.</div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--roman);border-color:rgba(55,138,221,0.4);background:rgba(55,138,221,0.08)">IV</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 21+ — Endgame & World Wonder</div>
+          <div class="phase-subtitle">Your contributions decide whether the alliance wins the server</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🌍</span><span>Your alliance will coordinate to conquer a <strong>World Wonder site</strong> from the Natars. This is the final objective of the server.</span></div>
+        <div class="step"><span class="step-icon">🏗</span><span>If assigned as a <strong>supply village</strong>: max out all resource fields (level 10+) and send resources to the WW village every single day. This is your most important job.</span></div>
+        <div class="step"><span class="step-icon">🛡</span><span>If assigned as a <strong>defender</strong>: mass-produce <strong>Praetoreans</strong> (best Roman defensive infantry) and station them at the WW village. The Natars will attack it relentlessly.</span></div>
+        <div class="step"><span class="step-icon">⚔️</span><span>If assigned as an <strong>attacker</strong>: build up <strong>Equites Imperatoris</strong> cavalry. Coordinate timed attacks with allies against rival WW villages.</span></div>
+        <div class="step"><span class="step-icon">📩</span><span>Check alliance messages daily. Coordinated attacks must hit at the same time — being even 30 seconds off can cost the battle.</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--roman)">Praetorean</div>
+            <div class="troop-desc">The best Roman defender. Station hundreds at the WW village to absorb Natar waves.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span><span class="troop-tag tag-def">Infantry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--roman)">Equites Imp.</div>
+            <div class="troop-desc">Powerful attacking cavalry. Your primary weapon if assigned as an attacker.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--roman)">Equites Caes.</div>
+            <div class="troop-desc">Best Roman defensive cavalry. Great paired with Praetoreans at the WW.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+        </div>
+
+        <div class="tip">Romans win through versatility. Don't try to be both attacker and defender — pick one role, max it out, and trust your allies to cover the other.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== GAULS ===================== -->
+  <div class="tribe-panel" id="panel-gaul">
+    <div class="tribe-intro">
+      <div class="tribe-color-bar" style="background:var(--gaul)"></div>
+      <div class="tribe-intro-text">
+        <h2>Gauls — The Swift Defenders</h2>
+        <p>Gauls have the fastest troops in the game and the best defensive infantry. They excel at scouting, protecting the World Wonder, and reacting quickly to threats.</p>
+        <div class="tribe-strengths">
+          <span class="strength-tag" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.06)">Fastest Troops</span>
+          <span class="strength-tag" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.06)">Best Defenders</span>
+          <span class="strength-tag" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.06)">Trapper Passive</span>
+          <span class="strength-tag" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.06)">Superior Scouts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase open">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.08)">I</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 1–3 — Establish Your Economy</div>
+          <div class="phase-subtitle">Crop is king — Gauls train many troops and they eat a lot</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="section-label">Resource fields — first priority always</div>
+        <div class="step"><span class="step-icon">🌾</span><span>Upgrade all <strong>4 Cropland</strong> fields to level 1 immediately, then level 2. Crop runs out first — always.</span></div>
+        <div class="step"><span class="step-icon">🪵</span><span>Upgrade <strong>Woodcutter, Clay Pit, and Iron Mine</strong> each to level 1 then level 2.</span></div>
+        <div class="step"><span class="step-icon">🔁</span><span>Keep fields balanced — all field types should stay at roughly the same level throughout the game.</span></div>
+
+        <div class="section-label">Village buildings</div>
+        <div class="step"><span class="step-icon">🏗</span><span>Upgrade the <strong>Main Building</strong> to level 3 immediately — this speeds up every future build.</span></div>
+        <div class="step"><span class="step-icon">🏪</span><span>Build <strong>Warehouse</strong> and <strong>Granary</strong> to handle your growing resource production.</span></div>
+        <div class="step"><span class="step-icon">🪤</span><span>Do NOT demolish or ignore the <strong>Trapper</strong> that Gauls start with — upgrade it to level 3. It passively captures raiding troops while you're offline.</span></div>
+
+        <div class="tip">The Trapper is a unique Gaul building. It automatically captures a portion of enemy troops who raid you. Even early on, it discourages attackers — always keep it active.</div>
+
+        <div class="section-label">Building priority order — Days 1–3</div>
+        <ol class="build-list">
+          <li>Cropland ×4 → level 2</li>
+          <li>Main Building → level 3</li>
+          <li>Woodcutter, Clay Pit, Iron Mine → level 2</li>
+          <li>Trapper → level 3</li>
+          <li>Warehouse → level 2 / Granary → level 2</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.08)">II</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 4–7 — Train Your First Troops</div>
+          <div class="phase-subtitle">Build your defensive core and get scouts on the field</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🏠</span><span>Build a <strong>Rally Point</strong> — essential for troop management and checking incoming attacks.</span></div>
+        <div class="step"><span class="step-icon">⚔️</span><span>Build a <strong>Barracks</strong> and start training <strong>Swordsmen</strong>. These are the best defensive infantry in the entire game — they are your core unit.</span></div>
+        <div class="step"><span class="step-icon">🏇</span><span>Build a <strong>Stable</strong> (requires Main Building level 5) and train a handful of <strong>Pathfinders</strong>. Always have 3–5 scouts available.</span></div>
+        <div class="step"><span class="step-icon">🔭</span><span>Use Pathfinders to scout nearby Natar villages before sending main troops to raid them. Never raid blind.</span></div>
+        <div class="step"><span class="step-icon">🌾</span><span>Keep upgrading fields in parallel. Don't neglect the economy for military.</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--gaul)">Swordsman</div>
+            <div class="troop-desc">The best defensive infantry in Travian. Your core unit — mass produce these throughout the game.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span><span class="troop-tag tag-def">Infantry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--gaul)">Pathfinder</div>
+            <div class="troop-desc">Fast scouts. Use them to spy on enemies, monitor Natar villages, and warn allies of incoming threats.</div>
+            <div class="troop-tags"><span class="troop-tag tag-scout">Scout</span><span class="troop-tag tag-cav">Fast</span></div>
+          </div>
+        </div>
+
+        <div class="section-label">Buildings to build — Days 4–7</div>
+        <ol class="build-list">
+          <li>Rally Point → level 1</li>
+          <li>Barracks → level 5</li>
+          <li>Main Building → level 5 (needed for Stable)</li>
+          <li>Stable → level 3 (to train Pathfinders)</li>
+          <li>All resource fields → level 3</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.08)">III</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 8–20 — Grow & Join Your Alliance</div>
+          <div class="phase-subtitle">Your speed and defence become a major alliance asset</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🤝</span><span>Join your class alliance and tell your leader you are playing Gauls. You will almost certainly be assigned as a <strong>defender and scout coordinator</strong>.</span></div>
+        <div class="step"><span class="step-icon">📈</span><span>Push all resource fields to <strong>level 5</strong> by end of week 3. Swordsmen are crop-heavy — you need a strong economy to sustain a large army.</span></div>
+        <div class="step"><span class="step-icon">🪤</span><span>Upgrade the <strong>Trapper</strong> to level 10 or higher. At this level it catches significant numbers of enemy raiders passively — great protection while you sleep.</span></div>
+        <div class="step"><span class="step-icon">🏰</span><span>Build a <strong>Palisade</strong> (Gaul wall) and upgrade to level 10. The wall multiplies the defensive power of all troops stationed in your village. Never leave it at level 0.</span></div>
+        <div class="step"><span class="step-icon">🏛</span><span>Build an <strong>Academy</strong> and research <strong>Druids</strong> (strong defensive cavalry with high speed) via the Stable.</span></div>
+        <div class="step"><span class="step-icon">🔭</span><span>Use Pathfinders to actively monitor enemy alliance activity. Report large troop movements to your alliance leader — your speed makes you the best early-warning system.</span></div>
+
+        <div class="tip">Gaul troops are the fastest in the game. This means you can recall troops from distant raids before an attack reaches your village — always watch the Rally Point for incoming attacks.</div>
+
+        <div class="section-label">Buildings to prioritise — Days 8–20</div>
+        <ol class="build-list">
+          <li>All resource fields → level 5</li>
+          <li>Palisade → level 10</li>
+          <li>Trapper → level 10</li>
+          <li>Academy → level 5</li>
+          <li>Stable → level 10 (unlock Druids, Haeduan)</li>
+          <li>Barracks → level 10</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--gaul);border-color:rgba(99,153,34,0.4);background:rgba(99,153,34,0.08)">IV</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 21+ — Endgame & World Wonder</div>
+          <div class="phase-subtitle">Gauls are the shield of the World Wonder — nobody defends better</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🌍</span><span>Your alliance will seize a <strong>World Wonder site</strong> from the Natars and begin building it to level 100 to win the server.</span></div>
+        <div class="step"><span class="step-icon">🛡</span><span>As a Gaul, your primary role is <strong>defending the WW village</strong>. The Natars send increasingly powerful attacks as the WW grows. Your Swordsmen are what stop them.</span></div>
+        <div class="step"><span class="step-icon">⚔️</span><span>Mass-produce <strong>Swordsmen</strong> — aim for thousands. Station a permanent large force at the WW village, and reinforce it when Natar attacks are expected.</span></div>
+        <div class="step"><span class="step-icon">🔭</span><span>Keep multiple <strong>Pathfinders</strong> patrolling enemy territory. Alert the alliance immediately when you detect troop build-ups near the WW.</span></div>
+        <div class="step"><span class="step-icon">🌾</span><span>If also assigned as a <strong>supply village</strong>, max out your crop fields and send daily resource shipments to the WW village to fuel its construction.</span></div>
+        <div class="step"><span class="step-icon">🏇</span><span>Train a squad of <strong>Haeduan</strong> cavalry — if you need to go on offence, these are your best option. They also carry resources efficiently.</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--gaul)">Swordsman</div>
+            <div class="troop-desc">Mass produce thousands. The backbone of WW defence against Natar waves.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span><span class="troop-tag tag-def">Infantry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--gaul)">Druidrider</div>
+            <div class="troop-desc">Fast defensive cavalry. Great for rushing reinforcements to the WW when under attack.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--gaul)">Haeduan</div>
+            <div class="troop-desc">Powerful offensive cavalry. Use for attacks if needed, but Gauls are primarily defenders.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--gaul)">Pathfinder</div>
+            <div class="troop-desc">Keep active throughout the whole game. Intelligence wins wars.</div>
+            <div class="troop-tags"><span class="troop-tag tag-scout">Scout</span></div>
+          </div>
+        </div>
+
+        <div class="tip">Speed is your superpower. When the WW is under attack, Gaul players can send reinforcements faster than any other tribe. Always keep troops close enough to react in time.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TEUTONS ===================== -->
+  <div class="tribe-panel" id="panel-teuton">
+    <div class="tribe-intro">
+      <div class="tribe-color-bar" style="background:var(--teuton)"></div>
+      <div class="tribe-intro-text">
+        <h2>Teutons — The Relentless Raiders</h2>
+        <p>Teutons produce cheap, numerous troops and raid constantly. They are the primary offensive force in most alliances, destroying rival defences and pressuring enemy World Wonders.</p>
+        <div class="tribe-strengths">
+          <span class="strength-tag" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.06)">Cheapest Troops</span>
+          <span class="strength-tag" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.06)">Raiding Power</span>
+          <span class="strength-tag" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.06)">Large Armies</span>
+          <span class="strength-tag" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.06)">Brutal Offense</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase open">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.08)">I</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 1–3 — Establish Your Economy</div>
+          <div class="phase-subtitle">Teutons burn through crop fast — prioritise food production from the start</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="section-label">Resource fields — food is your biggest concern</div>
+        <div class="step"><span class="step-icon">🌾</span><span>Upgrade all <strong>4 Cropland</strong> fields to level 1 then level 2 immediately. Teutons field massive armies — they consume enormous crop.</span></div>
+        <div class="step"><span class="step-icon">🪵</span><span>Upgrade <strong>Woodcutter, Clay Pit, and Iron Mine</strong> to level 1 then level 2. Wood and Clay are needed most early on for buildings.</span></div>
+        <div class="step"><span class="step-icon">🔁</span><span>Keep fields balanced and climbing. As a raider, you'll supplement your economy with looted resources — but don't rely on raids alone early.</span></div>
+
+        <div class="section-label">Village buildings</div>
+        <div class="step"><span class="step-icon">🏗</span><span>Upgrade the <strong>Main Building</strong> to level 3 immediately to speed up all construction.</span></div>
+        <div class="step"><span class="step-icon">🏪</span><span>Build <strong>Warehouse</strong> and <strong>Granary</strong>. Teutons get a unique bonus — their storage buildings hold more per level than other tribes.</span></div>
+
+        <div class="tip">Teutons have a 25% capacity bonus on Warehouses and Granaries. This means you can store more raided resources and don't need to upgrade storage as often — a big economic advantage.</div>
+
+        <div class="section-label">Building priority order — Days 1–3</div>
+        <ol class="build-list">
+          <li>Cropland ×4 → level 2</li>
+          <li>Main Building → level 3</li>
+          <li>Woodcutter, Clay Pit, Iron Mine → level 2</li>
+          <li>Warehouse → level 2</li>
+          <li>Granary → level 2</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.08)">II</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 4–7 — Train Your First Troops & Start Raiding</div>
+          <div class="phase-subtitle">Get Clubswingers on the field as fast as possible</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">⚔️</span><span>Build a <strong>Barracks</strong> on day 4 — this is your highest priority. Teutons live and die by their troop count.</span></div>
+        <div class="step"><span class="step-icon">🏠</span><span>Build a <strong>Rally Point</strong> — you'll need this to manage your constant raiding operations.</span></div>
+        <div class="step"><span class="step-icon">🪓</span><span>Train <strong>Clubswingers</strong> constantly. These are the cheapest troops in the game. Keep the queue full 24/7 — even queuing 5 at a time when resources are low is fine.</span></div>
+        <div class="step"><span class="step-icon">🗺</span><span>Send Clubswingers to raid <strong>inactive Natar villages</strong> near you immediately. Raiding is how Teutons supercharge their economy — resources raided can be put straight back into more troops.</span></div>
+        <div class="step"><span class="step-icon">📋</span><span>Check the <strong>Rally Point</strong> regularly for incoming attacks. If you spot one coming, recall your raiding troops to defend.</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Clubswinger</div>
+            <div class="troop-desc">Cheapest troop in the game. Weak individually but devastating in huge numbers. Train hundreds.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-atk">Raider</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Spearman</div>
+            <div class="troop-desc">Your defensive infantry. Train some alongside Clubswingers to protect your village when raids are out.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span><span class="troop-tag tag-def">Infantry</span></div>
+          </div>
+        </div>
+
+        <div class="section-label">Buildings to build — Days 4–7</div>
+        <ol class="build-list">
+          <li>Rally Point → level 1</li>
+          <li>Barracks → level 5 (faster training)</li>
+          <li>All resource fields → level 3</li>
+          <li>Warehouse → level 3</li>
+          <li>Granary → level 3</li>
+        </ol>
+
+        <div class="warn">Teutons are often raided in return. Always keep some Spearmen at home while your Clubswingers are out raiding. Never leave your village completely empty of troops.</div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.08)">III</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 8–20 — Grow Your War Machine</div>
+          <div class="phase-subtitle">Expand your raiding range and unlock more powerful troops</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🤝</span><span>Join your class alliance. Teutons are almost always assigned as the <strong>primary attacking force</strong> — embrace this role.</span></div>
+        <div class="step"><span class="step-icon">📈</span><span>Push all resource fields to <strong>level 5</strong>. Use a mix of farmed resources and raided loot to fund this. Never stop building fields.</span></div>
+        <div class="step"><span class="step-icon">🏰</span><span>Build an <strong>Earth Wall</strong> (Teuton wall) and upgrade to at least level 10. Despite being an attacking tribe, a strong wall protects you from retaliation while your troops are out raiding.</span></div>
+        <div class="step"><span class="step-icon">🏇</span><span>Build a <strong>Stable</strong> and train <strong>Paladins</strong>. They are fast cavalry that carry more loot per raid than Clubswingers — great for long-range raiding runs.</span></div>
+        <div class="step"><span class="step-icon">🏛</span><span>Build an <strong>Academy</strong> to unlock advanced troop research. Start researching attack upgrades in the <strong>Smithy</strong>.</span></div>
+        <div class="step"><span class="step-icon">🔨</span><span>Build a <strong>Smithy</strong> and research attack upgrades for Clubswingers immediately — at high levels this dramatically increases their power.</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Paladin</div>
+            <div class="troop-desc">Fast cavalry with good carry capacity. Ideal for long-distance raids. Unlock these as soon as possible.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Axefighter</div>
+            <div class="troop-desc">Stronger than Clubswingers. Research via Academy + Smithy and start replacing Clubswingers mid-game.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-atk">Infantry</span></div>
+          </div>
+        </div>
+
+        <div class="section-label">Buildings to prioritise — Days 8–20</div>
+        <ol class="build-list">
+          <li>All resource fields → level 5</li>
+          <li>Earth Wall → level 10</li>
+          <li>Academy → level 5</li>
+          <li>Smithy → level 5 (research attack upgrades)</li>
+          <li>Stable → level 10 (unlock Paladins → Teutonic Knights later)</li>
+          <li>Barracks → level 15 (faster Clubswinger / Axefighter training)</li>
+        </ol>
+
+        <div class="tip">The Teuton philosophy: quantity beats quality. A thousand Clubswingers with maxed attack upgrades will overwhelm much smaller numbers of expensive troops. Keep the numbers growing.</div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num" style="color:var(--teuton);border-color:rgba(216,90,48,0.4);background:rgba(216,90,48,0.08)">IV</div>
+        <div class="phase-titles">
+          <div class="phase-title">Days 21+ — Endgame & World Wonder</div>
+          <div class="phase-subtitle">Teutons are the hammer that cracks open the enemy's World Wonder</div>
+        </div>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="step-icon">🌍</span><span>Your alliance will seize a <strong>World Wonder site</strong> and race to build it to level 100. Rival alliances will try to stop you — your job is to stop them first.</span></div>
+        <div class="step"><span class="step-icon">⚔️</span><span>As a Teuton, your role is <strong>destroying enemy defences</strong> protecting rival WW villages. Coordinate massive attacks with your alliance to overwhelm their defenders.</span></div>
+        <div class="step"><span class="step-icon">🏇</span><span>Save up a large force of <strong>Teutonic Knights</strong> (the most powerful attacking cavalry in the game). These are your endgame weapon — do not waste them on small raids.</span></div>
+        <div class="step"><span class="step-icon">🌾</span><span>Max out your crop fields to feed your enormous army. At endgame a large Teuton army can consume thousands of crop per hour — plan accordingly.</span></div>
+        <div class="step"><span class="step-icon">🕐</span><span><strong>Timing is everything.</strong> Coordinated attacks that land simultaneously are far more effective than individual strikes. Follow your leader's exact timing instructions.</span></div>
+        <div class="step"><span class="step-icon">🛡</span><span>Keep some <strong>Spearmen</strong> at home. Never send your entire army out — retaliation attacks will come, and an empty village is easy prey.</span></div>
+
+        <div class="troop-grid">
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Teutonic Knight</div>
+            <div class="troop-desc">The most powerful attack cavalry in Travian. Your endgame goal — build hundreds and save them for coordinated WW strikes.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Paladin</div>
+            <div class="troop-desc">Still useful for raiding and harassment attacks while Knights are being saved for major offensives.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-cav">Cavalry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Axefighter</div>
+            <div class="troop-desc">Cheap and powerful infantry. Send large waves as "fodder" before Knights to absorb defensive fire.</div>
+            <div class="troop-tags"><span class="troop-tag tag-atk">Attack</span><span class="troop-tag tag-atk">Infantry</span></div>
+          </div>
+          <div class="troop-card">
+            <div class="troop-name" style="color:var(--teuton)">Spearman</div>
+            <div class="troop-desc">Keep some home at all times. Your only real defence while the army is on campaign.</div>
+            <div class="troop-tags"><span class="troop-tag tag-def">Defence</span></div>
+          </div>
+        </div>
+
+        <div class="section-label">How a coordinated endgame attack works</div>
+        <table class="ref-table">
+          <tr><th>Step</th><th>What you do</th></tr>
+          <tr><td>1. Scout</td><td>Gaul Pathfinders confirm enemy WW defence numbers</td></tr>
+          <tr><td>2. Plan</td><td>Alliance leader calculates required attack size and timing</td></tr>
+          <tr><td>3. Wave 1</td><td>Send cheap Axefighters/Clubswingers to absorb defenders</td></tr>
+          <tr><td>4. Wave 2</td><td>Teutonic Knights follow seconds later to finish off weakened defence</td></tr>
+          <tr><td>5. Result</td><td>Enemy WW is undefended — alliance can now attack it freely</td></tr>
+        </table>
+
+        <div class="warn">Never send Teutonic Knights in Wave 1. They are too expensive to waste as cannon fodder. Always lead with cheap infantry first, then follow with your elite cavalry.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL TIPS -->
+  <div class="ornament">· · ·</div>
+
+  <div class="global-tips">
+    <h3>Universal Rules — Applies to All Tribes</h3>
+    <div class="step" style="margin-bottom:8px"><span class="step-icon">🌾</span><span><strong>Crop first, always.</strong> Every tribe needs food. Running out of crop means your troops start dying automatically — never let this happen.</span></div>
+    <div class="step" style="margin-bottom:8px"><span class="step-icon">📋</span><span><strong>Never leave queues empty.</strong> Building queue and troop training queue should always have something in them, even if it's small.</span></div>
+    <div class="step" style="margin-bottom:8px"><span class="step-icon">🏠</span><span><strong>Build the Rally Point early.</strong> You need it to see incoming attacks. Log in regularly — being caught off-guard with no troops home is devastating.</span></div>
+    <div class="step" style="margin-bottom:8px"><span class="step-icon">🤝</span><span><strong>Communicate with your alliance.</strong> Ask your leader what role to play. A coordinated team of six is stronger than six players doing their own thing.</span></div>
+    <div class="step" style="margin-bottom:8px"><span class="step-icon">📩</span><span><strong>Read alliance messages.</strong> Attack timing, defence requests, and resource sharing happen through messages. Check in at least once a day.</span></div>
+    <div class="step"><span class="step-icon">🛡</span><span><strong>Never leave your village empty.</strong> Always keep some troops home as a deterrent, even if most of your army is elsewhere.</span></div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>Prepared for the Alliance — Season Guide · For beginner players only</p>
+    <p style="margin-top:6px;font-size:12px">Share this page with your alliance members · Good luck, and may the Natars fall.</p>
+  </div>
+</footer>
+
+<script>
+  function switchTribe(tribe, btn) {
+    document.querySelectorAll('.tribe-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tribe-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + tribe).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function togglePhase(header) {
+    const phase = header.closest('.phase');
+    phase.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
